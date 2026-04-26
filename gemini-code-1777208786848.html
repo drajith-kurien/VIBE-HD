@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIBE-HD v2 Calculator</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f7f6; padding: 20px; color: #333; }
+        .container { max-width: 450px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1 { color: #005eb8; font-size: 22px; text-align: center; margin-bottom: 5px; }
+        p.subtitle { text-align: center; font-size: 12px; color: #666; margin-bottom: 20px; }
+        .section { margin-bottom: 15px; padding: 10px; border-bottom: 1px solid #eee; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+        input[type="checkbox"] { transform: scale(1.2); }
+        #result-box { margin-top: 20px; padding: 15px; border-radius: 10px; text-align: center; display: none; }
+        .score-display { font-size: 32px; font-weight: bold; display: block; }
+        .action-plan { text-align: left; font-size: 14px; margin-top: 10px; font-weight: normal; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>VIBE-HD v2 Calculator</h1>
+    <p class="subtitle">NHS Cardio-Nephrology Triage Tool (2025)</p>
+
+    <div class="section">
+        <label>V: Dialysis Vintage</label>
+        <select id="vintage" onchange="calc()">
+            <option value="0">Less than 3 years (0 pts)</option>
+            <option value="0.5">3 – 5 years (0.5 pts)</option>
+            <option value="1">More than 5 years (1 pt)</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label>I: Frequent IDH (>30% sessions)</label>
+        <select id="idh" onchange="calc()">
+            <option value="0">No (0 pts)</option>
+            <option value="3">Yes (3 pts)</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label>B: Biomarkers (High NT-proBNP / TnT)</label>
+        <select id="biomarkers" onchange="calc()">
+            <option value="0">Both Normal (0 pts)</option>
+            <option value="1">One Marker Elevated (1 pt)</option>
+            <option value="2">Both Markers Elevated (2 pts)</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label>E: Echocardiography</label>
+        <div class="checkbox-group"><input type="checkbox" id="lvef" onchange="calc()"> <span>LVEF < 45% (2 pts)</span></div>
+        <div class="checkbox-group"><input type="checkbox" id="af" onchange="calc()"> <span>Atrial Fibrillation (1 pt)</span></div>
+        <div class="checkbox-group"><input type="checkbox" id="calc" onchange="calc()"> <span>Valvular Calcification (1 pt)</span></div>
+    </div>
+
+    <div class="section">
+        <label>H/D: Haemodynamics & Deficiency</label>
+        <div class="checkbox-group"><input type="checkbox" id="pp" onchange="calc()"> <span>Pulse Pressure > 70mmHg (1 pt)</span></div>
+        <div class="checkbox-group"><input type="checkbox" id="alb" onchange="calc()"> <span>Albumin < 35g/L (1 pt)</span></div>
+    </div>
+
+    <div id="result-box">
+        <span class="score-display" id="total-score">0</span>
+        <strong id="risk-text">LOW RISK</strong>
+        <div class="action-plan" id="action-plan"></div>
+    </div>
+</div>
+
+<script>
+    function calc() {
+        let score = 0;
+        score += parseFloat(document.getElementById('vintage').value);
+        score += parseFloat(document.getElementById('idh').value);
+        score += parseFloat(document.getElementById('biomarkers').value);
+        if(document.getElementById('lvef').checked) score += 2;
+        if(document.getElementById('af').checked) score += 1;
+        if(document.getElementById('calc').checked) score += 1;
+        if(document.getElementById('pp').checked) score += 1;
+        if(document.getElementById('alb').checked) score += 1;
+
+        const res = document.getElementById('result-box');
+        const scoreTxt = document.getElementById('total-score');
+        const riskTxt = document.getElementById('risk-text');
+        const actionTxt = document.getElementById('action-plan');
+
+        res.style.display = "block";
+        scoreTxt.innerText = score.toFixed(1);
+
+        if (score >= 7) {
+            res.style.backgroundColor = "#ffebee"; riskTxt.innerText = "RED ALERT (HIGH RISK)"; riskTxt.style.color = "#c62828";
+            actionTxt.innerHTML = "<b>Mandatory Action:</b><br>• Cardio-Renal MDT within 4 weeks<br>• Priority Cardiology Referral<br>• Consider HDF switch & ARNI titration<br>• Audit UFR and cool dialysate (35.5°C)";
+        } else if (score >= 4) {
+            res.style.backgroundColor = "#fff3e0"; riskTxt.innerText = "AMBER (MODERATE RISK)"; riskTxt.style.color = "#ef6c00";
+            actionTxt.innerHTML = "<b>Mandatory Action:</b><br>• Audit UFR (Target <10ml/h/kg)<br>• Cool dialysate trial<br>• Review fluid status & dry weight";
+        } else {
+            res.style.backgroundColor = "#e8f5e9"; riskTxt.innerText = "GREEN (LOW RISK)"; riskTxt.style.color = "#2e7d32";
+            actionTxt.innerHTML = "<b>Action:</b><br>• Routine management<br>• Re-calculate in 6 months or post-MACE event.";
+        }
+    }
+</script>
+
+</body>
+</html>
